@@ -859,30 +859,6 @@ button:focus-visible {
     }
 }
 
-@media (min-width: 721px) and (max-width: 1080px) {
-    .hero-copy {
-        grid-column: 1 / 6;
-    }
-
-    .hero-portrait {
-        display: block;
-        grid-column: 6 / 9;
-        grid-row: 1;
-        align-self: end;
-        justify-self: end;
-        width: min(320px, 100%);
-        aspect-ratio: 839 / 750;
-        margin: 0;
-    }
-
-    .hero-portrait img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        object-position: center bottom;
-    }
-}
-
 @media (max-width: 720px) {
     :root {
         --page-gutter: 22px;
