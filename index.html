@@ -259,6 +259,17 @@
             </div>
         </section>
 
+        <section class="visual-gallery section page-grid" id="visual-gallery" aria-labelledby="visual-gallery-title">
+            <div class="visual-gallery-heading reveal">
+                <h2 id="visual-gallery-title">Beyond the Pixels.</h2>
+                <p class="eyebrow">Visual Experiments &amp; Poster Designs.</p>
+                <p class="section-intro">A collection of visual explorations, poster compositions and creative experiments. Each design is an opportunity to play with typography, imagery, colour and visual storytelling.</p>
+            </div>
+            <div class="poster-gallery-stage" role="region" aria-label="Poster gallery" tabindex="0">
+                <div class="poster-gallery-track" id="posterGalleryTrack"></div>
+            </div>
+        </section>
+
     </main>
 
         <footer class="contact" id="contact" aria-labelledby="contact-title">
@@ -304,6 +315,11 @@
                 <span class="footer-line" aria-hidden="true"></span>
             </div>
         </footer>
+
+    <dialog class="poster-lightbox" id="posterLightbox" aria-label="Poster preview">
+        <button class="poster-lightbox-close" type="button" aria-label="Close poster preview">×</button>
+        <img class="poster-lightbox-image" id="posterLightboxImage" alt="">
+    </dialog>
 
     <script>
         const menuButton = document.getElementById("menuButton");
@@ -368,6 +384,94 @@
 
         const revealItems = document.querySelectorAll(".reveal");
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const posterImages = [
+            "design-1.png",
+            "design-2.png",
+            "design-3.png",
+            "design-4.png",
+            "design-5.png",
+            "design-6.png",
+            "design-7.png"
+        ];
+        const posterTrack = document.getElementById("posterGalleryTrack");
+        const posterStage = document.querySelector(".poster-gallery-stage");
+        const posterLightbox = document.getElementById("posterLightbox");
+        const posterLightboxImage = document.getElementById("posterLightboxImage");
+
+        posterImages.forEach(function (fileName) {
+            const title = fileName.replace(/\.[^.]+$/, "");
+            const imagePath = "assets/posters/optimized/" + fileName.replace(/\.[^.]+$/, ".jpg");
+            const card = document.createElement("figure");
+            const openButton = document.createElement("button");
+            const image = document.createElement("img");
+
+            card.className = "poster-card";
+            openButton.className = "poster-open";
+            openButton.type = "button";
+            openButton.setAttribute("aria-label", "View " + title + " poster");
+            image.className = "poster-image";
+            image.src = imagePath;
+            image.alt = title;
+            image.loading = "lazy";
+
+            openButton.appendChild(image);
+            card.appendChild(openButton);
+            posterTrack.appendChild(card);
+
+            openButton.addEventListener("click", function () {
+                posterLightboxImage.src = imagePath;
+                posterLightboxImage.alt = title;
+                posterLightbox.showModal();
+            });
+        });
+
+        const posterCards = Array.from(posterTrack.children);
+        let posterFrameRequested = false;
+
+        function updatePosterGallery() {
+            posterFrameRequested = false;
+            const isDesktop = window.matchMedia("(min-width: 721px)").matches;
+
+            if (!isDesktop) {
+                posterCards.forEach(function (card) {
+                    card.style.removeProperty("--poster-angle");
+                    card.style.removeProperty("--poster-scale");
+                });
+                return;
+            }
+
+            const stageCenter = posterStage.getBoundingClientRect().left + posterStage.clientWidth / 2;
+            posterCards.forEach(function (card) {
+                const cardBounds = card.getBoundingClientRect();
+                const offset = (cardBounds.left + cardBounds.width / 2 - stageCenter) / (posterStage.clientWidth / 2);
+                const curve = Math.max(-1.25, Math.min(1.25, offset));
+                const scale = 1 - Math.min(1, Math.abs(curve)) * 0.18;
+
+                card.style.setProperty("--poster-angle", reduceMotion ? "0deg" : -curve * 24 + "deg");
+                card.style.setProperty("--poster-scale", reduceMotion ? "1" : String(scale));
+            });
+        }
+
+        function requestPosterGalleryUpdate() {
+            if (!posterFrameRequested) {
+                posterFrameRequested = true;
+                window.requestAnimationFrame(updatePosterGallery);
+            }
+        }
+
+        posterStage.addEventListener("scroll", requestPosterGalleryUpdate, { passive: true });
+        window.addEventListener("resize", requestPosterGalleryUpdate);
+        updatePosterGallery();
+
+        document.querySelector(".poster-lightbox-close").addEventListener("click", function () {
+            posterLightbox.close();
+        });
+        posterLightbox.addEventListener("click", function (event) {
+            if (event.target === posterLightbox) {
+                posterLightbox.close();
+            }
+        });
 
         if (!reduceMotion && "IntersectionObserver" in window) {
             document.body.classList.add("has-reveal");
