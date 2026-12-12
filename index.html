@@ -399,7 +399,7 @@
         const posterLightbox = document.getElementById("posterLightbox");
         const posterLightboxImage = document.getElementById("posterLightboxImage");
 
-        posterImages.forEach(function (fileName) {
+        posterImages.forEach(function (fileName, index) {
             const title = fileName.replace(/\.[^.]+$/, "");
             const imagePath = "assets/posters/optimized/" + fileName.replace(/\.[^.]+$/, ".jpg");
             const card = document.createElement("figure");
@@ -413,7 +413,8 @@
             image.className = "poster-image";
             image.src = imagePath;
             image.alt = title;
-            image.loading = "lazy";
+            image.loading = index < 2 ? "eager" : "lazy";
+            image.decoding = "async";
 
             openButton.appendChild(image);
             card.appendChild(openButton);
